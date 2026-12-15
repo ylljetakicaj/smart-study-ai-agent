@@ -64,9 +64,12 @@ def _loads_json(raw: str) -> dict[str, Any]:
     """
     if not raw or not raw.strip():
         raise ValueError("Model returned an empty response — cannot parse quiz.")
-    from json_repair import repair_json
     cleaned = re.sub(r"```(?:json)?", "", raw).strip()
-    repaired = repair_json(cleaned, return_objects=True)
+    try:
+        from json_repair import repair_json
+        repaired = repair_json(cleaned, return_objects=True)
+    except ImportError:
+        repaired = json.loads(cleaned)
     if isinstance(repaired, (dict, list)):
         return repaired if isinstance(repaired, dict) else {"questions": repaired}
     raise ValueError(f"Model did not return valid JSON. Raw response:\n{raw[:300]}")

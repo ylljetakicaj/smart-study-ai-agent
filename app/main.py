@@ -7,6 +7,7 @@ Run:
 
 from __future__ import annotations
 
+import hashlib
 import warnings
 warnings.filterwarnings("ignore", category=UserWarning, module="google.adk")
 
@@ -219,13 +220,21 @@ with st.sidebar:
         label_visibility="collapsed",
     )
     if uploaded:
-        with st.spinner("Reading..."):
-            text = extract_text(uploaded)
-        if text.strip():
-            n = session.ingest_text(text, title=uploaded.name)
-            st.success(f"Indexed {n} chunks")
-        else:
-            st.warning("Could not extract text from this file.")
+        data = uploaded.getvalue()
+        upload_id = hashlib.sha256(data).hexdigest()
+        if st.session_state.get("uploaded_document_id") != upload_id:
+            with st.spinner("Reading..."):
+                text = extract_text(uploaded)
+            if text.strip():
+                session.retriever.reset()
+                n = session.ingest_text(text, title=uploaded.name)
+                st.session_state.uploaded_document_id = upload_id
+                st.session_state.quiz = None
+                st.session_state.flashcards = None
+                st.session_state.study_plan = None
+                st.success(f"Indexed {n} chunks")
+            else:
+                st.warning("Could not extract text from this file.")
 
     doc_title = session.memory.facts.get("current_document")
     if doc_title:
@@ -356,7 +365,11 @@ with tab_plan:
         topics = [t.strip() for t in topics_input.split(",") if t.strip()] or None
         with st.spinner("Building plan…"):
             try:
-                plan = session.tools.make_study_plan(topics=topics, weeks=weeks)
+                plan = session.tools.make_study_plan(
+                    topics=topics,
+                    weeks=weeks,
+                    hours_per_week=hours,
+                )
                 st.session_state.study_plan = plan
             except Exception as exc:
                 st.error(str(exc))

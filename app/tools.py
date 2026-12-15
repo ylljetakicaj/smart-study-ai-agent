@@ -120,7 +120,12 @@ class StudyTools:
         return self.ctx.flash_gen.generate(context, n=n)
 
     # ---- planning tools --------------------------------------------------
-    def make_study_plan(self, topics: list[str] | None = None, weeks: int = 4) -> StudyPlan:
+    def make_study_plan(
+        self,
+        topics: list[str] | None = None,
+        weeks: int = 4,
+        hours_per_week: int = 8,
+    ) -> StudyPlan:
         """Create a personalized weekly study plan.
 
         Weights weak/stale topics more heavily using tracked progress. If no
@@ -129,7 +134,10 @@ class StudyTools:
         if not topics:
             topics = list(self.ctx.memory.progress.as_dict().keys()) or ["General"]
         return self.ctx.planner.build_plan(
-            topics=topics, progress=self.ctx.memory.progress, weeks=weeks
+            topics=topics,
+            progress=self.ctx.memory.progress,
+            weeks=weeks,
+            hours_per_week=hours_per_week,
         )
 
     def recommend_next(self, k: int = 5) -> str:

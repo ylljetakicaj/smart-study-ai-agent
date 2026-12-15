@@ -9,3 +9,5 @@ streamlit>=1.36.0              # Web UI
 # --- Utilities ---
 python-dotenv>=1.0.0           # Load .env into environment variables
 json-repair>=0.30.0            # Tolerant JSON parsing for LLM output
+pypdf>=5.0.0                   # PDF text extraction
+python-pptx>=1.0.0             # PowerPoint text extraction
